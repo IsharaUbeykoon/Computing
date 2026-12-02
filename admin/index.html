@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Website Admin | TBS Faculty of Computing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div id="loginView" class="login-shell">
+  <div class="login-card">
+    <div class="brand-mark">TBS</div>
+    <div class="eyebrow">FACULTY OF COMPUTING</div>
+    <h1>Website control centre</h1>
+    <p class="muted">Manage website pages, programme information, research content, images and appearance. Changes are published to your GitHub repository.</p>
+    <div class="notice"><strong>Secure connection</strong><br>Your GitHub token is used only in this browser session. It is not saved in the website or committed to the repository.</div>
+    <form id="connectForm">
+      <label>GitHub account / organisation<input id="owner" autocomplete="username" placeholder="e.g. tbs-campus" required></label>
+      <label>Repository name<input id="repo" placeholder="e.g. faculty-of-computing" required></label>
+      <label>Branch<input id="branch" value="main" required></label>
+      <label>GitHub access token<input id="token" type="password" autocomplete="off" placeholder="Fine-grained token with Contents read/write" required></label>
+      <button class="primary wide" type="submit">Connect to website repository <span>→</span></button>
+    </form>
+    <p class="small muted">Required token access: repository Contents — Read and write; Metadata — Read-only. Create a fine-grained token restricted to this repository.</p>
+    <a class="help-link" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a GitHub fine-grained token ↗</a>
+    <div id="loginMessage" class="message" aria-live="polite"></div>
+  </div>
+</div>
+
+<div id="appView" class="app-shell" hidden>
+  <aside class="sidebar">
+    <div class="side-brand"><div class="brand-mark small-mark">TBS</div><div><b>WEBSITE ADMIN</b><small>FACULTY OF COMPUTING</small></div></div>
+    <div class="repo-chip"><span class="status-dot"></span><span id="repoLabel">Repository connected</span></div>
+    <nav class="side-nav" aria-label="Admin sections">
+      <button class="nav-item active" data-view="dashboard"><span>▦</span> Overview</button>
+      <button class="nav-item" data-view="editor"><span>✎</span> Page content</button>
+      <button class="nav-item" data-view="media"><span>▧</span> Media library</button>
+      <button class="nav-item" data-view="appearance"><span>◐</span> Site appearance</button>
+      <button class="nav-item" data-view="faqs"><span>☷</span> FAQs</button>
+      <button class="nav-item" data-view="publish"><span>⇧</span> Publishing</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="user-chip"><div class="avatar">A</div><div><b>Repository editor</b><small>GitHub authenticated</small></div></div>
+      <button id="disconnectBtn" class="ghost wide">Disconnect session</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><div class="eyebrow">TBS INTERNATIONAL CAMPUS</div><h1 id="viewTitle">Overview</h1></div>
+      <div class="top-actions"><span class="connected"><i></i> Connected</span><button id="refreshBtn" class="secondary">↻ Refresh</button></div>
+    </header>
+
+    <section class="view active" id="view-dashboard">
+      <div class="welcome-panel">
+        <div><div class="eyebrow light">CONTENT MANAGEMENT</div><h2>Your website.<br><span>Under your control.</span></h2><p>Update the existing TBS Faculty of Computing website without editing source code. Review your changes before publishing them.</p></div>
+        <div class="welcome-art"><div class="orbit o1"></div><div class="orbit o2"></div><div class="orbit-core">TBS</div></div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card"><span>Website pages</span><strong id="pageCount">—</strong><small>HTML pages available to edit</small></div>
+        <div class="stat-card"><span>Images on website</span><strong id="imageCount">—</strong><small>Images detected across pages</small></div>
+        <div class="stat-card"><span>Pending changes</span><strong id="pendingCount">0</strong><small>Unsaved edits in this session</small></div>
+        <div class="stat-card"><span>Repository</span><strong class="repo-stat" id="branchStat">main</strong><small id="repoStat">Connected GitHub repository</small></div>
+      </div>
+      <div class="section-title"><div><div class="eyebrow">QUICK ACCESS</div><h2>What would you like to update?</h2></div></div>
+      <div class="quick-grid">
+        <button class="quick-card" data-open-view="editor"><span class="quick-icon">✎</span><b>Website text & pages</b><small>Headings, descriptions, buttons, links and page titles.</small><em>Open page editor →</em></button>
+        <button class="quick-card" data-open-view="media"><span class="quick-icon">▧</span><b>Images & gallery</b><small>Replace photographs, update image descriptions and upload new image files.</small><em>Manage media →</em></button>
+        <button class="quick-card" data-open-view="appearance"><span class="quick-icon">◐</span><b>Colours & appearance</b><small>Manage the website's main colour palette and degree-title accent.</small><em>Customise appearance →</em></button>
+        <button class="quick-card" data-open-view="faqs"><span class="quick-icon">☷</span><b>Frequently asked questions</b><small>Edit, add or remove homepage FAQ entries.</small><em>Manage FAQs →</em></button>
+      </div>
+      <div class="content-grid">
+        <div class="panel"><div class="panel-head"><div><h3>Website sections</h3><p>Choose a section to manage its content.</p></div></div><div id="sectionList" class="section-list"></div></div>
+        <div class="panel"><div class="panel-head"><div><h3>Publishing workflow</h3><p>How changes reach your live website.</p></div></div><ol class="workflow"><li><b>Edit</b><span>Update content using the forms.</span></li><li><b>Review</b><span>Check the preview and pending changes.</span></li><li><b>Publish</b><span>Commit changes to your selected GitHub branch.</span></li><li><b>Go live</b><span>GitHub Pages deploys the updated website.</span></li></ol></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-editor">
+      <div class="toolbar-panel">
+        <div><label class="control-label" for="pageSelect">Select website page</label><select id="pageSelect"></select></div>
+        <div class="toolbar-actions"><button id="loadPageBtn" class="secondary">Load page</button><button id="savePageBtn" class="primary">Save page changes →</button></div>
+      </div>
+      <div class="editor-intro"><div><h2 id="editorPageName">Page editor</h2><p>Edit the existing text, headings, links and page metadata. Inline formatting such as the degree-title accent colour is preserved.</p></div><span class="edit-count" id="fieldCount">0 editable elements</span></div>
+      <div id="pageMeta" class="panel meta-editor"></div>
+      <div id="contentFields" class="field-groups"></div>
+      <div class="sticky-save"><span id="editorStatus">No unsaved changes</span><button id="savePageBottom" class="primary">Save changes →</button></div>
+    </section>
+
+    <section class="view" id="view-media">
+      <div class="section-title"><div><div class="eyebrow">IMAGE MANAGEMENT</div><h2>Media library</h2><p>Replace existing photographs or upload a new image into the website's assets folder.</p></div></div>
+      <div class="media-tools panel">
+        <label>Filter images by page<select id="mediaPageFilter"><option value="all">All website pages</option></select></label>
+        <label>Search image<input id="mediaSearch" placeholder="Search by filename or alt text"></label>
+        <button id="reloadMedia" class="secondary">Refresh media</button>
+      </div>
+      <div id="mediaGrid" class="media-grid"></div>
+      <div class="panel upload-panel"><div><div class="eyebrow">UPLOAD NEW IMAGE</div><h3>Add an image to the website</h3><p>Upload a JPG, PNG or WebP file to <code>assets/images/uploads/</code>. You can then use its path in an image field in the page editor.</p></div><form id="uploadForm"><label>Choose image<input id="newImageFile" type="file" accept="image/jpeg,image/png,image/webp" required></label><label>File name<input id="newImageName" placeholder="e.g. new-robotics-lab.webp"></label><button class="primary" type="submit">Upload image →</button></form></div>
+    </section>
+
+    <section class="view" id="view-appearance">
+      <div class="section-title"><div><div class="eyebrow">BRAND SETTINGS</div><h2>Site appearance</h2><p>Update the shared design palette while keeping the latest layout and page structure intact.</p></div></div>
+      <div class="appearance-layout">
+        <div class="panel"><div class="panel-head"><div><h3>Colour palette</h3><p>These are the main CSS variables used by the website.</p></div></div><div id="colorControls" class="color-controls"></div><button id="saveColorsBtn" class="primary">Save colour settings →</button></div>
+        <div class="panel"><div class="panel-head"><div><h3>Degree title accent</h3><p>The latest degree overview uses orange highlights for the specialisation names. This setting updates those highlights without changing the rest of the title.</p></div></div><div class="accent-preview"><span>BSc (Hons) in Software Engineering with</span><b id="accentSample">Artificial Intelligence and Robotics</b></div><label class="control-label">Highlight colour<input type="color" id="degreeAccent" value="#ffa500"></label><button id="saveAccentBtn" class="secondary">Save degree accent</button></div>
+      </div>
+      <div class="notice warning"><b>Design integrity</b><br>Changing the global palette affects the whole website. Review the preview and contrast before publishing. The original project files in your uploaded ZIP remain untouched; changes are applied only when you publish from this admin panel.</div>
+    </section>
+
+    <section class="view" id="view-faqs">
+      <div class="section-title"><div><div class="eyebrow">HOMEPAGE CONTENT</div><h2>Frequently asked questions</h2><p>Manage the FAQ accordion displayed on the homepage.</p></div><button id="addFaqBtn" class="primary">＋ Add FAQ</button></div>
+      <div id="faqList" class="faq-list"></div>
+      <div class="sticky-save"><span id="faqStatus">Changes are not yet published.</span><button id="saveFaqBtn" class="primary">Save FAQ changes →</button></div>
+    </section>
+
+    <section class="view" id="view-publish">
+      <div class="section-title"><div><div class="eyebrow">GITHUB PAGES</div><h2>Review & publish</h2><p>All changes are published as commits to your selected GitHub branch.</p></div></div>
+      <div class="publish-layout">
+        <div class="panel"><div class="panel-head"><div><h3>Pending changes</h3><p>Files waiting to be committed.</p></div><span class="count-badge" id="pendingFiles">0</span></div><div id="pendingList" class="pending-list"><p class="empty-state">No pending changes.</p></div><label class="control-label">Commit message<input id="commitMessage" value="Update TBS Faculty of Computing website content"></label><button id="publishBtn" class="primary wide">Publish changes to GitHub →</button><div id="publishMessage" class="message" aria-live="polite"></div></div>
+        <div class="panel"><h3>Repository details</h3><div class="repo-details" id="repoDetails"></div><div class="notice"><b>Publishing note</b><br>Publishing updates files in your GitHub repository. GitHub Pages then builds and deploys the website. Deployment can take a few minutes.</div><h3>Recent activity</h3><div id="activityLog" class="activity-log"><p class="empty-state">No activity in this session.</p></div></div>
+      </div>
+    </section>
+    <footer class="admin-footer">TBS Faculty of Computing · Website administration <span>Changes are committed to your own GitHub repository.</span></footer>
+  </main>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="admin.js"></script>
+</body>
+</html>
