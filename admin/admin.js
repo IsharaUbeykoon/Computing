@@ -26,7 +26,13 @@ function setMessage(el,msg,error=false){if(!el)return;el.textContent=msg;el.styl
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function b64utf8(str){const bytes=new TextEncoder().encode(str);let bin="";bytes.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin)}
 function fromB64(b64){const bin=atob((b64||"").replace(/\n/g,""));const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return new TextDecoder().decode(bytes)}
-function apiUrl(path){return `https://api.github.com/repos/${encodeURIComponent(state.cfg.owner)}/${encodeURIComponent(state.cfg.repo)}/${path}`}
+
+function apiUrl(path) {
+  const base = `https://api.github.com/repos/${encodeURIComponent(state.cfg.owner)}/${encodeURIComponent(state.cfg.repo)}`;
+  return path ? `${base}/${path}` : base;
+}
+
+ 
 async function api(path,opts={}){const res=await fetch(apiUrl(path),{...opts,headers:{"Accept":"application/vnd.github+json","Authorization":`Bearer ${state.cfg.token}`,"X-GitHub-Api-Version":"2022-11-28",...(opts.headers||{})}});let data={};try{data=await res.json()}catch{}if(!res.ok){throw new Error(data.message||`GitHub API error ${res.status}`)}return data}
 async function getFile(path){const d=await api(`contents/${path.split("/").map(encodeURIComponent).join("/")}?ref=${encodeURIComponent(state.cfg.branch)}`);if(d.type!=="file")throw new Error(`${path} is not a file`);return {content:fromB64(d.content),sha:d.sha}}
 function queue(path,content,binary=false){state.pending.set(path,{content,binary});refreshPending();$("#editorStatus").textContent=`Unsaved change queued: ${path}`}
